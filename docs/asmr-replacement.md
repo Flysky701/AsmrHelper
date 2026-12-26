@@ -127,6 +127,21 @@ $routes = 'omni_room,plain,compact,natural,omni_dual,omni_zh,omni_join'
 
 核对 `report.json` 中每段的状态和失败原因，再对成品做匿名复听。历史对照库和本地生成的试听文件不应加入版本控制。
 
+### 复跑时单独核对实际换入
+
+两次都保留原录也会得到相同的 PCM。举例来说，三段合成测试中，两次都原样保留一段无台词和一段失败回退，唯一实际换入的一段却有差异。此时全部产物一致数为 2/3，双方都换入的片段一致数为 0/1。以下命令沿用上面的两个运行目录，读取已有报告和音频，不加载模型，也不改变已冻结的流程。
+
+```powershell
+& $py -X utf8 -B scripts/asmr_rerun_audit.py --a "$base/a/report.json" --b "$base/b/report.json" --manifest .tmp/inputs.json
+```
+
+- `fresh_pair` 表示报告具备同指纹、同清单、分开运行、无续跑和无任务复用等证据。遇到证据缺失、进程异常或产物核验失败时，命令返回非零。逐项失败看 `failed_rows`。即使各进程正常退出，单项也可能失败。
+- 提供原始清单时，脚本重新读取输入，核对原音和成品的 PCM、改动帧数、每个换入窗内是否确有改动，以及窗外采样是否保持一致。省略 `--manifest` 时只依据报告中的原音摘要和磁盘成品，`source_checked` 为假。
+- 先核对 `verified_pairs` 与 `union_ids`，再看 `paired_changed_pcm_equal`。该分母只包含两侧都换入且波形确实改变的片段。分母为零表示没有可比项。两侧都保留原话的片段和无语音片段分别列在 `both_unchanged_speech`、`both_no_speech`。
+- 统计台词时剔除保护窗，按相同输入和 48 kHz 起止帧配对。`both_replaced`、`only_a`、`only_b`、`neither` 分别统计共同换入、只在一侧换入和都未换入的窗口。边界变化时，两侧各自未配对的窗口计入 `unpaired_windows`。换入数和混音回读一致数按已核验的配对片段汇总。
+
+命令只输出汇总 JSON。仍需查看本地 `compare` 明细确认候选和译文差异，并通过复听判断听感。
+
 ### 独立验收
 
 抽样范围和排除表以 `selection-jaen/PLAN-v2.md` 为准。以锁文件绑定输入，主集 A 日语及英语各 18 段，每段 18 秒。B 是同一批作品上时间不重叠的保留窗，不能当作另一批独立新作者。开发试听页的 A、B 仅用于版本区分，与留出集名称无关。
