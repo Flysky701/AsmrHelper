@@ -1,0 +1,90 @@
+[
+  {
+    "repo": "laion/Voice-Taxonomy-57",
+    "revision": "1b943fc60913763293449affc40e581fbbe0296c",
+    "files": [
+      [
+        "README.md",
+        29080,
+        "103f5a64fee8173e15753a8dffec9512395e692f"
+      ],
+      [
+        "config.json",
+        777,
+        "fc121341e1c1ee1f6339d5f9e8e2b4ec944f5d92"
+      ],
+      [
+        "inference.py",
+        19802,
+        "a51be1e9c7d4eb4a0f031cb26b44e22a1c199589"
+      ],
+      [
+        "requirements.txt",
+        64,
+        "c130d42f1b7f8b4cd3a62c0e9fcf9d9be0d28c70"
+      ],
+      [
+        "taxonomy_classifiers.pkl",
+        70314199,
+        "e45907239eca990b60fee15c5cc9b6763cbad097567e0c64c4cb8eea75ef83e7"
+      ],
+      [
+        "taxonomy_dimensions.json",
+        172853,
+        "65a441949e86716f87fae9a4d2cbfa0378235218"
+      ],
+      [
+        "taxonomy_tags_sentences.json",
+        38186,
+        "39eddfc8ce322b3fe445c3d2098fcaf569419574"
+      ],
+      [
+        "taxonomy_tags_short.json",
+        15413,
+        "f10a0576247fd2566d403325d043b7756f6dd6d2"
+      ]
+    ]
+  },
+  {
+    "repo": "laion/BUD-E-Whisper",
+    "revision": "9400e6740ea103bf619a4ce66374576fab8a4e23",
+    "files": [
+      [
+        "config.json",
+        1427,
+        "85956c676eadb93c1222cfbc9114384574127358"
+      ],
+      [
+        "model.safetensors",
+        966995080,
+        "7bbd466bf003d717fcc17119bc2619165dba237aaf2b47bc727e494539c1351d"
+      ],
+      [
+        "preprocessor_config.json",
+        339,
+        "91876762a536a746d268353c5cba57286e76b058"
+      ]
+    ]
+  },
+  {
+    "repo": "laion/BUD-E-Whisper_V1.1",
+    "revision": "9a4b11214f2f37e87a05dc75a51edd472e7bba59",
+    "files": [
+      [
+        "config.json",
+        1374,
+        "f3d9862f6fe392fb2ae6f1f88f8fc6fed5fcb3d1"
+      ],
+      [
+        "model.safetensors",
+        966995080,
+        "ead909372a2a766b617993f043dad8ff1a11db8a899965f7dfbac94be38e36d2"
+      ],
+      [
+        "preprocessor_config.json",
+        339,
+        "91876762a536a746d268353c5cba57286e76b058"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两耳之间 · 自动替换对照</title>
+<style>
+:root{color-scheme:dark;--bg:#101817;--layer:#192622;--muted:#a7bcb2;--fg:#f2f5ec;--green:#95e3c6;--line:#334842;--orange:#ffbc81}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1100px,94vw);margin:24px auto 80px}
+header,nav,.row,.keys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.03em}
+small,.muted{color:var(--muted);font-size:13px}
+.over{color:var(--green);font:600 12px/1.8 ui-monospace,monospace;letter-spacing:.08em}
+button,select{font:inherit;background:#20312d;color:inherit;border:1px solid #41564f;border-radius:9px;padding:9px 13px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid var(--orange)}
+button[aria-pressed=true]{color:var(--green);background:#294f43;border-color:var(--green)}
+button.primary{background:var(--green);color:#11251f;font-weight:700;min-width:88px}
+nav{margin:20px 0 12px}#picker{flex:1;min-width:180px}
+#player{background:#0b2621;border:1px solid var(--line);border-radius:17px;padding:clamp(12px,2vw,24px);margin:16px 0}
+#timer{margin-left:auto;color:var(--orange);font:600 17px ui-monospace,monospace}
+canvas{display:block;width:100%;height:144px;cursor:crosshair;touch-action:none;border-radius:6px;margin:12px 0 3px}
+#ruler{display:flex;justify-content:space-between;color:var(--muted);font:12px ui-monospace,monospace;margin-bottom:18px}
+#versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:18px}
+#versions button{display:flex;flex-direction:column;align-items:flex-start;padding:12px;gap:5px}
+#versions button strong{font-size:17px}#versions .hot{font-family:monospace;margin-right:9px;padding:2px 7px;border:1px solid #5e8c79;border-radius:5px}
+#versions button[aria-pressed=true] .hot{background:var(--green);color:var(--bg)}
+label{display:flex;align-items:center;gap:5px}input{accent-color:var(--green)}
+label.vol{margin-left:auto}input[type=range]{width:min(28vw,135px)}
+.heat{color:var(--orange)}.good{color:var(--green)}
+#info{margin:12px 0;padding:14px 16px;background:#1a2925;border-radius:10px;border:1px solid var(--line)}
+#lines{display:grid;gap:5px;margin-top:11px}
+#lines button{display:grid;text-align:left;grid-template-columns:75px minmax(0,1fr) minmax(0,1fr) 85px;align-items:center;gap:12px;background:transparent;border-color:var(--line);border-radius:7px;overflow-wrap:anywhere}
+#lines button:hover,#lines button.current{background:var(--layer);border-color:#6aa692}
+#lines .stamp{font:14px ui-monospace,monospace;color:var(--muted)}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere}
+summary{cursor:pointer}details p{margin:6px 0}
+@media(max-width:600px){main{margin-top:12px}header{gap:5px}.row,nav{gap:7px}nav button{padding:8px}label.vol{margin-left:0}#lines button{grid-template-columns:50px minmax(0,1fr) 63px;padding:10px 7px;gap:4px}#lines .dst{grid-column:2}#lines .flag{grid-column:3;grid-row:1/3}#lines .stamp{grid-row:1/3;font-size:12px}canvas{height:118px}#versions{grid-template-columns:1fr 1fr}#versions button{padding:10px}#versions button strong{font-size:14px}}
+footer pre{white-space:pre-wrap;font:inherit}footer a{color:var(--green)}
+</style></head>
+<body><main>
+<header><div><div class="over">ASMR &nbsp;/&nbsp; 48 kHz &nbsp;•&nbsp; L + R</div><h1>两耳之间 · 自动替换对照</h1></div><div id="total" class="muted"></div></header>
+<nav><button id="prev" aria-label="上一段">←</button><select id="picker" aria-label="选择录音"></select><button id="next" aria-label="下一段">→</button></nav>
+<div class="row"><h2 id="title"></h2><small id="pair"></small></div>
+<div id="player">
+<div class="row"><strong id="now"></strong><span id="timer"></span></div>
+<canvas id="wave" role="slider" aria-label="播放位置，左右键移动" tabindex="0" aria-valuemin="0"></canvas>
+<div id="ruler"></div>
+<div class="row">
+<button id="play" class="primary">▶ 播放</button><button id="restart">从头听</button>
+<button id="loop" aria-pressed="false">循环</button><label class="vol">音量<input type="range" id="volume" min="0" max="100" value="42"><small id="percent">42%</small></label></div>
+<div id="versions"></div>
+</div>
+<div class="row muted"><button id="blind" aria-pressed="false">打乱盲听</button><label><input type="checkbox" id="hide">隐藏台词和检查结果</label><span>数字键同步切换，空格暂停或播放。点击台词试听。</span></div>
+<div id="diag"><div id="info"></div><div id="lines"></div></div>
+<div id="error" role="alert" class="heat"></div>
+<footer class="muted"><p>AI 合成配音 · 本地研发试听。未通过的台词保留原录。</p><!--NOTICES--><p id="credit"></p><details><summary>流程版本与检查范围</summary><div id="provenance"></div></details></footer>
+</main>
+<!--PCM-->
+<script>
+"use strict";
+const data=/*DATA*/;
+const $=x=>document.getElementById(x), txt=(tag,s,cl)=>{const n=document.createElement(tag);n.textContent=s;if(cl)n.className=cl;return n};
+const items=data.items, picker=$("picker"), canvas=$("wave"), graph=canvas.getContext("2d"), fmt=v=>v.toFixed(2);
+const lang={ja:"日语",en:"英语",ko:"韩语"}, status={partial:"部分替换",review:"待复核",failed:"未通过",no_speech:"无台词",complete:"工程检查通过"};
+const reason={asr_disagreement:"原文识别有分歧",no_accepted_take:"部分候选未通过",mixed_transcript_mismatch:"混音回读有差异",new_voice_repeated_grains:"检出重复波形，需核听",unverified_speech:"未确认有台词",transcript_without_supported_region:"识别文字缺少定位依据"};
+let context,master,nodes=[],buffers=[],levels=[],idx=-1,track=1,current,duration=0,head=0,anchor=0,playing=false,loop=false,raf=0,request=0;
+const pos=()=>{const s=playing?context.currentTime-anchor:head;return loop?s%duration:Math.min(duration,s)};
+function getAudio(id){
+ const binary=atob($("pcm-"+id).textContent.trim()),u=new Uint8Array(binary.length);
+ for(let i=0;i<u.length;i++)u[i]=binary.charCodeAt(i);
+ const raw=new Float32Array(u.buffer),buf=context.createBuffer(2,raw.length/2,data.rate);
+ for(let k=0;k<2;k++){const out=buf.getChannelData(k);for(let j=0;j<out.length;j++)out[j]=raw[j*2+k]}
+ return buf
+}
+let order=[],blind=false;
+const titleOf=i=>i?(blind?"候选 "+i:data.runs[order[i-1]].name):"原声";
+const variant=i=>current.versions[order[Math.max(0,i-1)]];
+function halt(){
+ cancelAnimationFrame(raf);for(const [src,g] of nodes){src.stop();src.disconnect();g.disconnect()}nodes=[];playing=false;$("play").textContent="▶ 播放"
+}
+function stop(){request++;head=pos();halt();plot()}
+function startAt(t){
+ halt();head=t>=duration-.0001?0:Math.max(0,t);anchor=context.currentTime+.012-head;
+ for(const [i,buffer] of buffers.entries()){
+  if(!buffer)continue;
+  const s=context.createBufferSource(),g=context.createGain();g.gain.value=+(i===track);s.buffer=buffer;s.loop=loop;s.connect(g);g.connect(master);s.start(anchor+head,head);nodes.push([s,g,i])
+ }
+ playing=true;$("play").textContent="Ⅱ 暂停";tick()
+}
+async function playAt(t){const ticket=++request;try{await context.resume();if(ticket===request)startAt(t)}catch(e){$("error").textContent=e.message}}
+function toggle(){if(playing)stop();else playAt(head)}
+function seek(t){head=Math.min(duration,Math.max(0,t));if(playing)startAt(head);else plot()}
+function tick(){if(playing&&!loop&&pos()>=duration){head=duration;halt()}plot();if(playing)raf=requestAnimationFrame(tick)}
+function choose(i){
+ if(!buffers[i])return;
+ track=i;const at=context.currentTime;
+ for(const [,g,k] of nodes){g.gain.cancelScheduledValues(at);g.gain.setValueAtTime(g.gain.value,at);g.gain.linearRampToValueAtTime(+(k===i),at+.008)}
+ for(const [k,n] of Array.from($("versions").children).entries())n.setAttribute("aria-pressed",k===i);
+ $("now").textContent=titleOf(i);details();plot()
+}
+function details(){
+ const v=variant(track), info=$("info"), list=$("lines");list.replaceChildren();info.replaceChildren();
+ if(blind)return;
+ if(!track)info.append(txt("p","正在播放原声。下方对照的是"+titleOf(1)+"。","muted"));
+ if(v.missing){info.append(txt("strong","该版本生成失败，当前没有可试听的成品。","heat"));return}
+ const m=txt("strong",status[v.status]||v.status,v.status==="complete"?"good":"heat");info.append(m);
+ info.append(txt("span","　"+v.replaced+" / "+v.regions+" 个台词窗口已替换　·　保护 "+v.protected+" 个窗口　·　窗外改动 "+v.outside+" 帧"));
+ info.append(txt("p",v.changed===0?"整段保留原声。":v.regions>v.replaced?"未通过的窗口保留原话，请留意语言切换。":"替换范围内的音色、含义和触发音还需复听。","muted"));
+ if(v.reasons.length)info.append(txt("small",v.reasons.map(x=>reason[x]||x).join("　/　")));
+ for(const c of v.cues){
+   const n=document.createElement("button"),ok=c.status==="replaced";n.dataset.start=c.start;n.dataset.end=c.end;
+   n.append(txt("span",fmt(c.start)+"s","stamp"),txt("span",c.source_text||"待确认"),txt("span",(c.translation||"保留原音")+(ok&&c.index25?" · IndexTTS 2.5":""),"dst"),txt("small",ok?"已换入":c.status==="protected"?"保护声音":"未替换","flag "+(ok?"good":"heat")));
+   n.onclick=()=>playAt(Math.max(0,c.start-.25));list.append(n)
+ }
+}
+function makeLevels(buf){
+ const width=1100;
+ return [0,1].map(ch=>{
+   const raw=buf.getChannelData(ch),result=new Float32Array(width);
+   for(let j=0;j<raw.length;j++){const k=Math.floor(j*width/raw.length);result[k]=Math.max(result[k],Math.abs(raw[j]))}
+   return result
+ })
+}
+function plot(){
+ if(!current)return;const w=canvas.width,h=canvas.height,t=Math.max(0,pos()),x=w*t/duration,v=variant(track);
+ graph.fillStyle="#0d1e1c";graph.fillRect(0,0,w,h);
+ if(!$("hide").checked)for(const c of v.cues){
+   graph.fillStyle=c.status==="replaced"?"#183d34":"#483427";graph.fillRect(c.start*w/duration,0,(c.end-c.start)*w/duration,h)
+ }
+ const size=Math.max(1,w/620);
+ for(const [i,channel] of levels[track].entries()){
+  const center=(i+.5)*h/2;
+  graph.fillStyle=i?"#abcac2":"#95e3c6";
+  for(let k=0;k<channel.length;k++){let amp=Math.min(1,Math.sqrt(channel[k]*current.gain))*h*.235;
+    graph.fillRect(k*w/channel.length,center-amp,Math.max(1,w/channel.length*.86),Math.max(2,2*amp))}
+ }
+ graph.fillStyle="#ffbd7d";graph.fillRect(x,0,size*1.7,h);
+ $("timer").textContent=fmt(t)+" / "+fmt(duration)+" s";canvas.setAttribute("aria-valuenow",fmt(t));
+ for(const n of $("lines").children)n.classList.toggle("current",+n.dataset.start<=t&&+n.dataset.end>t)
+}
+function volume(){const v=Number($("volume").value);$("percent").textContent=v+"%";master.gain.setTargetAtTime(current.gain*v/100,context.currentTime,.008)}
+function select(n){
+ request++;halt();head=0;idx=(n+items.length)%items.length;current=items[idx];picker.selectedIndex=idx;duration=current.seconds;
+ order=data.runs.map((_,i)=>i);
+ if(blind)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const cache=new Map();buffers=[current.source,...order.map(k=>current.versions[k].clip)].map(v=>{if(!v)return null;if(!cache.has(v))cache.set(v,getAudio(v));return cache.get(v)});levels=buffers.map(x=>x?makeLevels(x):null);if(!buffers[track])track=0;
+ $("title").textContent=current.name;$("pair").textContent=(lang[current.language]||current.language)+" → 中文";$("credit").textContent=current.credit;
+ canvas.setAttribute("aria-valuemax",fmt(duration));$("ruler").replaceChildren(...[0,1,2,3,4].map(n=>txt("span",(duration*n/4).toFixed(1)+" s")));
+ versionButtons();volume();choose(track)
+}
+function versionButtons(){
+ $("versions").replaceChildren();
+ for(let i=0;i<buffers.length;i++){
+   const n=document.createElement("button"),h=document.createElement("strong");
+   h.append(txt("span",String(i),"hot"),document.createTextNode(titleOf(i)));
+   n.disabled=!buffers[i];n.append(h,txt("small",!buffers[i]?"生成失败":i?"完整混音":"原始录音"));n.onclick=()=>choose(i);$("versions").append(n)
+ }
+}
+try{
+ context=new AudioContext({sampleRate:data.rate});master=context.createGain();master.gain.value=0;master.connect(context.destination);
+ $("total").textContent=items.length+" 段完整录音　/　开发集 · 保留全部失败项";
+ items.forEach((r,i)=>picker.add(new Option(String(i+1).padStart(2,"0")+"　"+r.name,i)));
+ for(const r of data.runs){
+  const s=r.summary;
+  $("provenance").append(txt("p",r.name+"　换入 "+s.replaced_regions+" / "+s.attempted_or_unclear_regions+" 个窗口。工程检查全过 "+s.complete+" / "+s.inputs+" 段。"),txt("p",r.fingerprint))
+ }
+ $("provenance").append(txt("p","每段各版本共用同一试听增益，仅切换瞬间有 8 毫秒交叉淡化。台词为自动识别及实际换入文字，未做人工订正。绿色标示替换窗口，琥珀色标示保留窗口。"));
+ picker.onchange=()=>select(picker.selectedIndex);$("next").onclick=()=>select(idx+1);$("prev").onclick=()=>select(idx-1);
+ $("play").onclick=toggle;$("restart").onclick=()=>playAt(0);$("volume").oninput=volume;
+ $("loop").onclick=()=>{const t=pos();loop=!loop;$("loop").setAttribute("aria-pressed",loop);if(playing)startAt(t)};
+ $("hide").onchange=()=>{$("diag").hidden=$("hide").checked;plot()};
+ $("blind").hidden=data.runs.length<2;
+ $("blind").onclick=()=>{
+  blind=!blind;
+  $("blind").setAttribute("aria-pressed",String(blind));$("blind").textContent=blind?"揭晓版本":"打乱盲听";
+  $("hide").checked=blind;$("hide").disabled=blind;$("diag").hidden=blind;
+  $("provenance").parentElement.hidden=blind;
+  if(blind){track=1;select(idx)}else{versionButtons();choose(track)}
+ };
+ canvas.onpointerdown=e=>{const b=canvas.getBoundingClientRect();seek((e.clientX-b.left)/b.width*duration)};
+ window.onkeydown=e=>{
+   if(e.altKey||e.metaKey||e.ctrlKey||/INPUT|SELECT/.test(e.target.tagName))return;
+   if(e.code==="Space"){e.preventDefault();toggle()}
+   else if(/^[0-6]$/.test(e.key)&&+e.key<buffers.length){e.preventDefault();choose(+e.key)}
+   else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();seek(pos()+(e.key==="ArrowLeft"?-1:1))}
+ };
+ const size=()=>{canvas.width=Math.max(220,canvas.clientWidth*devicePixelRatio);canvas.height=canvas.clientHeight*devicePixelRatio;plot()};
+ window.addEventListener("resize",size);size();select(items.findIndex(r=>r.id===data.start))
+}catch(e){$("error").textContent="无法载入音频。"+e.message;throw e}
+</script></body></html>

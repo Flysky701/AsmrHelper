@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>电音与语气 · 六组样片复听</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111918;color:#edf4ee;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:21px clamp(13px,3vw,32px) 46px}
+header,.row,.actions,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{border-bottom:1px solid #334941;margin-bottom:13px;padding-bottom:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,31px);font-weight:720}h2{font-size:19px;margin-bottom:6px}
+small,.muted,p{color:#aac2bb;font-size:13px}small{letter-spacing:.04em}
+a{color:#9adcc2}a:hover{text-decoration:none}
+button,select{cursor:pointer;color:inherit;background:#202f2c;border:1px solid #405d54;border-radius:9px;padding:8px 13px;font:inherit;max-width:100%}
+button:hover,select:hover{border-color:#95e3c6}
+button[aria-pressed=true],button.solid{background:#9de2c6;color:#0e251e;font-weight:700;border-color:#9de2c6}
+button:disabled{opacity:.46;cursor:default}
+:focus-visible{outline:2px solid #ffd093;outline-offset:2px}
+nav{gap:6px;justify-content:flex-start}
+nav button{border:0;font-size:14px;background:transparent;padding:8px 12px}
+#filters,.actions{justify-content:flex-start}
+#filters{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 10px}
+#filters select{font-size:14px}
+.player{margin:10px 0;background:#0d2c26;border:1px solid #2d5349;border-radius:14px;overflow:hidden;padding:14px 17px}
+#title{font-weight:700;font-size:18px}
+output,td,.num{font-family:ui-monospace,"Cascadia Mono",monospace;font-variant-numeric:tabular-nums}
+output{color:#ffc494;font-size:15px}
+canvas{width:100%;height:65px;display:block}
+.scrub{position:relative;margin:6px 0 9px;background:#10362f;border-radius:6px;overflow:hidden}
+.scrub input{position:absolute;top:0;left:0;opacity:0;width:100%;height:100%;margin:0;cursor:crosshair}
+.scrub:focus-within{outline:2px solid #ffd093}
+.actions button{font-size:14px;padding:7px 10px}
+label{font-size:13px;color:#bdd5cb;display:inline-flex;align-items:center;gap:5px}
+input{accent-color:#9de2c6}
+#vol{max-width:100px}
+#feedback{min-height:19px;color:#b7d3ca;margin-top:9px;font-size:14px}
+#metric{max-width:100%;font-size:13px;padding:6px;margin:4px 0}
+.scroll{overflow:auto;max-width:100%;border-radius:9px;border:1px solid #32443f;margin:7px 0 10px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #2a4039;padding:8px 11px;vertical-align:middle}
+th{font-weight:500;color:#bbd1c8;background:#1c2a27;font-size:13px}
+td:first-child,th:first-child{text-align:left;font-family:inherit}
+td:first-child{text-align:left;font-family:system-ui,sans-serif}
+tr:last-child td{border:0}
+tbody tr.active{background:#26483e}
+#clips tr:hover{background:#223e35}
+#clips tr{cursor:pointer}
+.rowplay{padding:3px 8px;background:transparent;text-align:left;border-color:transparent;font-size:14px}
+.rowplay span{display:inline-block;width:23px;font-size:12px;color:#95e1c2}
+.hi{color:#ffbc8d;font-weight:700}.ok{color:#a1e3cc}
+#caption{margin-bottom:7px}
+details{margin-top:12px;border-top:1px solid #2a4039;padding:10px 1px}
+summary{cursor:pointer;font-size:14px}
+#tags{word-break:break-word;white-space:normal;margin-top:5px}
+#stats p{margin:6px 0;max-width:68em;font-size:14px}
+#stats h2{margin-top:22px}
+[hidden]{display:none!important}
+@media(max-width:620px){main{padding:13px 10px}header{align-items:start}h1{font-size:23px}nav button{font-size:13px;padding:7px 8px}th,td{padding:7px 6px;font-size:12px}.rowplay{padding:3px 0;font-size:13px}.rowplay span{width:16px}.player{padding:10px}#filters{margin:8px 0}#vol{width:62px}#loop{width:17px;height:17px}#title{font-size:16px}#time{font-size:13px}.actions{gap:7px}.actions button{font-size:13px}.row{gap:6px}}
+</style>
+<main>
+<header>
+<div><small>ASMR · 旧样片复核</small><h1>电音和语气，分开听</h1></div>
+<div><div class="muted" id="scope"></div><a href="../studio4/Listen.html">回到双耳原速试听 ↗</a></div>
+</header>
+<nav id="tabs" aria-label="评测范围"></nav>
+<section id="listen">
+<div id="filters"></div><p id="caption"></p>
+<div class="player">
+<div class="row"><span id="title"></span><output id="time"></output></div>
+<div class="scrub"><canvas id="wave"></canvas><input id="scrub" type="range" aria-label="播放进度" min="0" max="10000" value="0"></div>
+<div class="row">
+<div class="actions">
+<button id="play" class="solid">播放</button><button id="ab">与原声连听</button><button id="seq">依次播放</button>
+<label><input id="loop" type="checkbox">循环</label></div>
+<label>音量 <input type="range" min="0" max="100" value="38" id="vol"></label>
+</div>
+<div id="feedback" aria-live="polite"></div>
+</div>
+<div class="row"><label>失真列 <select id="metric"></select></label><label><input id="pad" type="checkbox">官方补零到 10 秒</label></div>
+<div class="scroll"><table><thead><tr><th>点选播放</th><th>电音</th><th>语气偏差</th><th>AutoPCP</th><th>金属感</th><th>失真</th><th>时长</th></tr></thead><tbody id="clips"></tbody></table></div>
+<p>电音与语气偏差为 AI 隐名听感，0 表示未察觉，3 表示很明显。空白项未评分，“？”表示无法判断。AutoPCP 越高表示模型认为语气越接近。金属感和失真分数都不能直接当作电音强度。</p>
+<details><summary>当前录音的声音特征、原始标签与文件编号</summary><div id="attrs"></div><p id="tags"></p></details>
+<p>此页播放实际送入模型的 16 kHz 单声道等响度近似片段，取原声较强耳或左右均值。补零开关只改变表内分数。失真模型对超过 10 秒的音频只读取开头 10 秒。请用页首链接检查完整的双耳听感。</p>
+</section>
+<section id="stats" hidden></section>
+</main>
+<script>
+"use strict";
+const D=/*INJECT_DATA*/;
+const $=x=>document.getElementById(x), rows=D.rows, lookup=Object.fromEntries(rows.map(r=>[r.id,r]));
+const groups=['','轻声按摩','瓶盖与手心','精油揉擦','意大利语耳语','英文轻叩','左右呼吸引导'];
+const activeGroups=[...new Set(rows.filter(r=>r.kind==='full').map(r=>r.group))].sort((a,b)=>a-b);
+const oldScope=activeGroups.includes(4);
+$('scope').textContent=activeGroups.length+' 组 · '+rows.filter(r=>r.kind==='full'&&r.track>0).length+' 个替换版本 · 4 套模型';
+const tabNames=['分步对照',oldScope?'六组台词':'日英转中文','完整录音','呼吸与触发音','模型排序'];
+const heads={phase_vocoder:'变速痕迹',pitch_correction:'修音痕迹',comb_filtering:'梳状滤波',stft_classifier:'合成 · 频谱',waveform_1d:'合成 · 波形',mel_classifier:'合成 · 梅尔谱',spectral_denoising:'降噪',codec_compression:'编码压缩',bandwidth_limitation:'带宽限制',clipping_distortion:'削波'};
+const fmt=(v,k=2)=>Number.isFinite(v)?v.toFixed(k):'—', percentage=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'—';
+const groupLabel=g=>String(g).padStart(2,'0')+' '+groups[g];
+const escapeText=x=>String(x).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+let tab=0,group=6,win=3,current=null,display=[],playing=false,ctx,node,gain,buffer,hold=0,start=0,queue=[],generation=0,bars=[],raf=0,delay=0,mode='mix';
+const wave=$('wave'),analyser=wave.getContext('2d');
+function option(value,txt){return new Option(txt,value)}
+function menu(name,items,initial,fn){const el=document.createElement('select');el.id=name;el.setAttribute('aria-label',({diag:'口令',group:'组别',win:'台词位置',mode:'人声与混音'})[name]);items.forEach(([k,v])=>el.add(option(k,v)));el.value=String(initial);el.onchange=()=>fn(el.value);$('filters').append(el)}
+const loaded={};
+function pcm(id){
+ const token=lookup[id].clip;if(loaded[token])return loaded[token];
+ const raw=atob($('clip-'+token).textContent.trim()), bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+ const v=new DataView(bytes.buffer);
+ if(v.getUint16(20,true)!==3||v.getUint16(22,true)!==1||v.getUint32(24,true)!==16000||v.getUint32(40,true)!==bytes.length-44)throw Error('录音格式不符合清单');
+ return loaded[token]=new Float32Array(bytes.buffer,44);
+}
+function renderWave(){
+ if(!current)return;
+ const secs=playing?Math.max(0,ctx.currentTime-start):hold,dur=current.seconds;
+ const p=Math.min(1,secs/dur);
+ $('time').value=fmt(Math.min(dur,secs))+' / '+fmt(dur)+' s';
+ $('scrub').value=Math.round(p*10000);
+ const w=wave.width,h=wave.height;analyser.clearRect(0,0,w,h);
+ const step=w/bars.length;
+ bars.forEach((v,j)=>{const a=Math.max(1,v*h*.44);analyser.fillStyle=j<bars.length*p?'#ffbd84':'#8fcdb7';analyser.fillRect(j*step,h/2-a,Math.max(1,step*.7),2*a)});
+ analyser.fillStyle='#ffcf9f';analyser.fillRect(p*(w-2),0,2,h);
+}
+function plot(){
+ if(!current)return;
+ const x=pcm(current.id),n=Math.max(60,Math.floor(wave.clientWidth/3));
+ wave.width=n*6;wave.height=130;bars=[];let peak=1e-6;
+ for(let i=0;i<n;i++){let m=0;for(let j=Math.floor(i*x.length/n);j<Math.floor((i+1)*x.length/n);j++)m=Math.max(m,Math.abs(x[j]));bars.push(m);peak=Math.max(peak,m)}
+ bars=bars.map(v=>Math.pow(v/peak,.56));renderWave()
+}
+function tick(){renderWave();if(playing)raf=requestAnimationFrame(tick)}
+function stop(){
+ generation++;clearTimeout(delay);cancelAnimationFrame(raf);
+ if(playing&&ctx)hold=Math.max(0,Math.min(current.seconds,ctx.currentTime-start));
+ if(node){node.onended=null;try{node.stop()}catch{}node.disconnect();node=null}
+ playing=false;$('play').textContent='播放'
+}
+async function play(){
+ stop();const stamp=generation;
+ if(!ctx){ctx=new AudioContext();gain=ctx.createGain();gain.connect(ctx.destination)}
+ gain.gain.value=Number($('vol').value)/100;
+ await ctx.resume();if(stamp!==generation)return;
+ const pcmData=pcm(current.id);buffer=ctx.createBuffer(1,pcmData.length,16000);buffer.getChannelData(0).set(pcmData);
+ node=ctx.createBufferSource();node.buffer=buffer;node.connect(gain);
+ if(hold>=current.seconds-.015)hold=0;
+ node.onended=()=>{if(stamp!==generation)return;node.disconnect();node=null;playing=false;cancelAnimationFrame(raf);
+  hold=0;$('play').textContent='播放';renderWave();
+  if(queue.length){const item=queue.shift();delay=setTimeout(()=>{if(stamp===generation){choose(item);play()}},280)}
+  else if($('loop').checked){delay=setTimeout(()=>{if(stamp===generation)play()},240)}
+ };
+ start=ctx.currentTime-hold;node.start(0,hold);playing=true;$('play').textContent='暂停';tick()
+}
+function choose(r){
+ stop();hold=0;current=r;
+ $('title').textContent=r.name;
+ const where=(r.group<7?groupLabel(r.group)+' · ':'')+r.id;
+ $('feedback').textContent=r.listening_note||r.source_note||(r.kind==='control'?'自然声对照，单独记录模型响应。':r.id===r.ref_id?'原录音，供成对比较。':r.kind==='full'?'完整单声道录音。听感记录按台词分列。':'仅测量模型分数，没有独立盲听标签。');
+ $('attrs').innerHTML='<p>'+escapeText(where)+' · '+fmt(r.start,3)+' – '+fmt(r.end,3)+' s</p><div class="scroll"><table><tr>'+['ASMR','耳语','呼吸','温暖','张力','重音','语速'].map(d=>'<th>'+d+'</th>').join('')+'</tr><tr>'+['S_ASMR','S_WHIS','RESP','WARM','TENS','EMPH','TEMP'].map(k=>'<td>'+fmt(r[k])+'</td>').join('')+'</tr></table></div>';
+ $('tags').textContent=r.tags||'没有标签';
+ $('ab').disabled=r.id===r.ref_id;
+ table();plot()
+}
+function grade(v){return '<td class="'+(v>=2?'hi':'')+'">'+(v===undefined?'—':v<0?'？':v)+'</td>'}
+function table(){
+ const k=($('pad').checked?'official':'native')+'_'+$('metric').value;
+ $('clips').innerHTML=display.map((r,i)=>'<tr data-index="'+i+'" class="'+(r===current?'active':'')+'"><td><button class="rowplay" aria-label="播放 '+escapeText(r.name)+'"><span>▶</span>'+escapeText(r.name)+'</button></td>'+grade(r.electric)+grade(r.tone)+'<td>'+fmt(r.autopcp)+'</td><td>'+fmt(r.METL)+'</td><td title="'+(r[k]??'')+'">'+fmt(r[k],4)+'</td><td>'+fmt(r.seconds)+'</td></tr>').join('');
+}
+
+function setTab(t){
+ stop();tab=t;queue=[];$('filters').replaceChildren();
+ $('listen').hidden=t===4;$('stats').hidden=t!==4;
+ Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(t===i)));
+ if(t===4){stats();return}
+ if(t===0){
+   group=6;win=[3,4].includes(win)?win:3;
+   menu('diag',[[3,'左耳 · 吸气'],[4,'右耳 · 握紧']],win,v=>{win=+v;setTab(t)});
+   display=Object.keys(lookup).filter(k=>k.startsWith('D'+win+'-')).map(k=>lookup[k]).sort((a,b)=>Object.keys(stageNames).indexOf(a.note)-Object.keys(stageNames).indexOf(b.note));
+   display.push(...rows.filter(r=>r.kind==='later'&&r.window===win));
+   $('caption').textContent='两条直出录音分别提供了原速拼接所用的字。听完拼接、时长和音高处理，再听旧成品与后续版本。不同直出录音并非同一句连续表演。';
+ }else{
+  menu('group',activeGroups.map(g=>[g,groupLabel(g)]),group,v=>{group=+v;win=1;setTab(t)});
+  if(t===1){
+   const originals=rows.filter(r=>r.group===group&&r.kind==='mix'&&!r.track);
+   win=Math.min(originals.length,win);
+   menu('win',originals.map(r=>[r.window,'句 '+r.window+' · '+fmt(r.start)+'–'+fmt(r.end)+' s']),win,v=>{win=+v;setTab(t)});
+   menu('mode',[['mix','只听成品'],['stem','同时列出独立人声']],mode,v=>{mode=v;setTab(t)});
+   display=rows.filter(r=>r.group===group&&r.window===win&&(r.kind==='mix'||mode==='stem'&&['dry','stem'].includes(r.kind)));
+   $('caption').textContent='同一句用相同时间窗、同一耳或左右均值比较。盲听标签只记录在成品上。独立人声可能已含均衡或空间处理。';
+  }else if(t===2){
+   display=rows.filter(r=>r.group===group&&r.kind==='full');
+   $('caption').textContent='用于核对长片段与局部判断是否一致。自动失真检测只看前 10 秒，其他模型处理全段。'
+  }else{
+   display=rows.filter(r=>r.group===group&&r.kind==='control');
+   $('caption').textContent='未做语言替换的原录音片段。触发音上的模型响应单列，不当作电音阴性标签。此处的 AutoPCP 是同一片段与自身比较。'
+  }
+ }
+ const init=t===0?display.find(r=>r.note==='mixed'):display.find(r=>r.track===1);
+ choose(init||display[0])
+}
+function stats(scope=oldScope?'all':'ja-zh'){
+ const report=scope==='all'?D.summary:D.comparisons[scope];
+ const R=report.tables.main;
+ const names={pcp_distance:'AutoPCP',taxonomy_distance:'七维声线距离',tag_distance:'文字标签距离',prosody_distance:'韵律特征距离',METL:'原始金属感',metal_delta:'金属感变化',repeat_fraction:'重复颗粒比例'};
+ const name=k=>names[k]||(k.startsWith('official_')?'补零 · ':'原长 · ')+heads[k.slice(k.indexOf('_')+1)];
+ let html='<label>统计范围 <select id="scopeSelect" aria-label="统计范围"></select></label><h2>同一句里，模型能否选出偏差更大的版本？</h2><p>'+report.primary+' 个旧成品窗口，完全相同的波形去重后为 '+report.unique+' 个。只比较同一位置、盲听分不同的候选。每对判对计 1，判反计 0，模型持平计 0.5。不同对可能共用同一音频。</p>';
+ if(scope==='en-zh')html+='<p>现有英文组只有一条中文候选，无法比较同一句的两个译配版本。表中空缺表示无法估计。</p>';
+ const metrics=['pcp_distance','taxonomy_distance','tag_distance','prosody_distance','METL','metal_delta','repeat_fraction',...Object.keys(heads).flatMap(h=>['native_'+h,'official_'+h])];
+ html+='<div class="scroll"><table><thead><tr><th>指标</th><th>偏差</th><th>排对 / 持平 / 排反</th><th>一致率</th><th>按组平均</th><th>去重后</th></tr></thead><tbody>';
+ for(const k of metrics){const r=R[k];if(!r||!r.n_scored)continue;
+ html+='<tr><td>'+escapeText(name(k))+'</td><td>'+(r.dimension==='tone'?'语气':'电音')+'</td><td>'+r.agree+' / '+r.model_tie+' / '+r.opposite+'</td><td>'+percentage(r.concordance)+'</td><td>'+percentage(r.group_macro)+'</td><td>'+percentage(report.tables.unique[k].concordance)+'</td></tr>'}
+ html+='</tbody></table></div><h2>报警有多少可信？</h2><p>用 0.5 做统一的测试界线。明显电音由 AI 在揭晓前评为 2 或 3 分。测试用的界线未做校准。独立对照只有模型响应，没有预设正负标签。</p>';
+ html+='<div class="scroll"><table><thead><tr><th>失真模型</th><th>命中 / 明显</th><th>误报 / 轻微或未察觉</th><th>原话触发</th><th>触发音响应</th></tr></thead><tbody>';
+ for(const k of metrics){const r=R[k];if(!r||r.hits==null)continue;
+ const ref=report.controls.reference[k],c=report.controls.control[k];
+ html+='<tr><td>'+name(k)+'</td><td>'+r.hits+'/'+r.n_positive+'</td><td>'+r.false_alerts+'/'+r.n_negative+'</td><td>'+ref.alerts+'/'+ref.n+'</td><td>'+c.alerts+'/'+c.n+'</td></tr>'}
+ $('stats').innerHTML=html+'</tbody></table></div><p>盲听是同一模型的多个对话分工，每个候选只保留一次判断。短语上两项可分开弃权。旧样片来自开发过程，结果尚无独立真人验证。</p><p>原始判断锁定记录 SHA-256</p><p style="overflow-wrap:anywhere">'+D.sealed+'</p>'
+ const s=$('scopeSelect');
+ for(const [k,label] of [['ja-zh','日语 → 中文'],['en-zh','英语 → 中文'],['g06','06 · 左右呼吸引导'],['all','全部']])s.add(option(k,label));
+ s.value=scope;s.onchange=()=>stats(s.value);
+}
+const stageNames={jp:0,raw_L1:1,raw_L4:2,raw_R2:3,raw_R4:4,cut:5,duration:6,duration_pitch:7,mixed:8};
+tabNames.forEach((title,i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>setTab(i);$('tabs').append(b)});
+Object.entries(heads).forEach(([k,v])=>$('metric').add(option(k,v)));
+$('metric').onchange=table;$('pad').onchange=table;
+$('clips').onclick=e=>{const tr=e.target.closest('tr');if(tr){queue=[];choose(display[+tr.dataset.index]);play()}};
+$('play').onclick=()=>{if(playing){stop();queue=[]}else play()};
+$('vol').oninput=()=>{if(gain)gain.gain.setTargetAtTime(Number($('vol').value)/100,ctx.currentTime,.005)};
+$('ab').onclick=()=>{queue=[current];choose(lookup[current.ref_id]);play()};
+$('seq').onclick=()=>{queue=display.slice(1);choose(display[0]);play()};
+$('scrub').oninput=e=>{const go=playing,v=+e.target.value;stop();hold=v/10000*current.seconds;if(go)play();else renderWave()};
+window.addEventListener('resize',()=>{if(tab!==4)plot()});
+window.addEventListener('keydown',e=>{if(!e.repeat&&e.code==='Space'&&tab!==4&&!['SELECT','INPUT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();$('play').click()}});
+window.addEventListener('DOMContentLoaded',()=>setTab(0));
+</script>
+<!--PAYLOAD-->
+</html>
