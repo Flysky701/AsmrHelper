@@ -107,7 +107,7 @@ A 对日语 24 句实际换入片段进行了隐名复听。16 句有明显语�
 本地 JSON 清单以文件所在目录为基准。可为每个条目提供 `sha256` 校验源文件。示例仅说明格式。
 
 ```json
-{\"items\":[{\"id\":\"ja01\",\"path\":\"ja01.wav\",\"language\":\"ja\"},{\"id\":\"en01\",\"path\":\"en01.wav\",\"language\":\"en\"}]}
+{"items":[{"id":"ja01","path":"ja01.wav","language":"ja"},{"id":"en01","path":"en01.wav","language":"en"}]}
 ```
 
 在项目根目录的 PowerShell 中运行以下命令。首次运行使用新目录。中断后给同一条 `run` 命令添加 `--resume`。独立复跑使用另一空目录。
@@ -118,11 +118,11 @@ $cli = 'scripts/asmr_replace.py'
 $base = '.tmp/replacement-d'
 New-Item -ItemType Directory -Force $base | Out-Null
 $routes = 'omni_room,plain,compact,natural,omni_dual,omni_zh,omni_join'
-& $py -X utf8 -B $cli lock --out \"$base/lock.json\" --target zh --seed 197 --device cuda --steps 12 --variants 4 --retries 3 --routes $routes --ownsei --q35 --cadence --ambience --rain --onsets --reconcile --continuity --refinement --stems
-& $py -X utf8 -B $cli verify --lock \"$base/lock.json\"
-& $py -X utf8 -B $cli run --manifest .tmp/inputs.json --lock \"$base/lock.json\" --out \"$base/a\"
-& $py -X utf8 -B $cli run --manifest .tmp/inputs.json --lock \"$base/lock.json\" --out \"$base/b\"
-& $py -X utf8 -B $cli compare --a \"$base/a/report.json\" --b \"$base/b/report.json\" --out \"$base/compare\"
+& $py -X utf8 -B $cli lock --out "$base/lock.json" --target zh --seed 197 --device cuda --steps 12 --variants 4 --retries 3 --routes $routes --ownsei --q35 --cadence --ambience --rain --onsets --reconcile --continuity --refinement --stems
+& $py -X utf8 -B $cli verify --lock "$base/lock.json"
+& $py -X utf8 -B $cli run --manifest .tmp/inputs.json --lock "$base/lock.json" --out "$base/a"
+& $py -X utf8 -B $cli run --manifest .tmp/inputs.json --lock "$base/lock.json" --out "$base/b"
+& $py -X utf8 -B $cli compare --a "$base/a/report.json" --b "$base/b/report.json" --out "$base/compare"
 ```
 
 核对 `report.json` 中每段的状态和失败原因，再对成品做匿名复听。历史对照库和本地生成的试听文件不应加入版本控制。
